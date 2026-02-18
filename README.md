@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SDLE Frontend — CI Pipeline
 
-## Getting Started
+## Description
+Frontend de l'application SDLE basé sur **Next.js 16** (React 19) avec TypeScript et Tailwind CSS.
 
-First, run the development server:
+## Technologies
+- Next.js 16.1.6
+- React 19.2.3
+- TypeScript 5
+- Tailwind CSS 4
+- Radix UI (composants)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Architecture CI/CD
+Ce repository contient le pipeline **CI (Continuous Integration)** :
+
+```
+Pipeline Jenkins :
+├── Checkout du code
+├── Installation des dépendances (npm ci)
+├── Lint (ESLint)
+├── Build frontend (next build)
+├── Scan de sécurité (Trivy - code source)
+├── Build image Docker
+├── Scan de sécurité (Trivy - image Docker)
+└── Push vers Docker Hub
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Image Docker
+- **Docker Hub** : `yadex34/sdle-frontend`
+- **Port exposé** : `3000`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Variables d'environnement
+| Variable | Description |
+|----------|-------------|
+| `NEXT_PUBLIC_API_URL` | URL de l'API backend |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Lancer en local
+```bash
+# Développement
+npm install
+npm run dev
 
-## Learn More
+# Avec Docker
+docker build -t sdle-frontend .
+docker run -p 3000:3000 sdle-frontend
+```
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Prérequis Jenkins
+- Node.js installé sur l'agent
+- Plugin Docker Pipeline
+- Credentials Docker Hub (`dockerhub-credentials`)
+- Trivy installé sur l'agent
